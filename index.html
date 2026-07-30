@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta name="theme-color" content="#6d5dfc"><title>ReviewMaker AI v3.1</title>
+<style>
+:root{--b:#6d5dfc;--bg:#f6f7fb;--ink:#101828;--m:#667085;--line:#e4e7ec}*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(#efedff,#f7f8fc 250px);font-family:"NanumSquare","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:var(--ink)}
+.wrap{max-width:900px;margin:auto;padding:22px 14px 70px}.hero{padding:12px 3px 18px}.logo{font-size:28px;font-weight:900}.logo b{color:var(--b)}.sub{color:var(--m);margin-top:5px}
+.card{background:#fff;border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 35px #10182812}h2{font-size:18px;margin:0 0 15px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit}textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:8px}.row input{flex:1}.btn{border:0;border-radius:12px;padding:12px 15px;font-weight:900;cursor:pointer}.btn:disabled{opacity:.55;cursor:not-allowed}.primary{background:var(--b);color:#fff}.secondary{background:#f2f4f7;color:#344054}
+.hint{font-size:12px;color:var(--m);margin-top:6px;line-height:1.5}.status{display:none;margin-top:12px;padding:11px;border-radius:11px;font-size:13px}.show{display:block}.wait{background:#f4f3ff;color:#5925dc}.ok{background:#ecfdf3;color:#067647}.err{background:#fef3f2;color:#b42318}
+.result{display:none}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.toolbar button{flex:1;min-width:130px}.article{border:1px solid var(--line);border-radius:15px;padding:22px;line-height:1.78;font-size:13pt;word-break:keep-all;background:#fff}.article h2{font-size:16pt;font-weight:800;margin:28px 0 9px}.article p{margin:0 0 12px;white-space:pre-line}.title{font-size:20pt;font-weight:900;line-height:1.35;margin-bottom:16px}.cta{background:#f4f3ff;border-left:4px solid var(--b);padding:12px 14px;border-radius:8px;margin:17px 0;font-weight:800}.check{margin:0;padding:0;list-style:none}.check li{margin:0;line-height:1.65}.product-img{display:block;width:100%;max-width:680px;height:auto;margin:20px auto;border-radius:12px}.image-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.image-strip img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.item{border-top:1px solid var(--line);padding:11px 0;display:flex;gap:8px;align-items:center}.item:first-child{border:0}.meta{font-size:12px;color:var(--m)}.empty{text-align:center;color:var(--m);padding:15px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.full{grid-column:auto}.row{flex-direction:column}.card{padding:15px}.article{padding:15px}.image-strip{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="hero"><div class="logo">ReviewMaker <b>AI</b> v3.1</div><div class="sub">링크 하나로 완성되는 네이버 구매전환형 리뷰</div></header>
+<section class="card">
+<h2>상품 정보 입력</h2>
+<div class="grid">
+<div class="full"><label>상품 URL</label><div class="row"><input id="url" placeholder="https://naver.me/... 또는 네이버 상품 상세 URL"><button class="btn secondary" id="extract">정보 불러오기</button></div><div class="hint">자동 추출 결과는 반드시 실제 상품 페이지와 대조해 주세요.</div></div>
+<div><label>상품명 *</label><input id="name" placeholder="예: 무선청소기"></div>
+<div><label>브랜드</label><input id="brand"></div>
+<div><label>가격</label><input id="price" placeholder="예: 699,000원"></div>
+<div><label>카테고리 *</label><select id="category"><option>생활가전</option><option>디지털</option><option>생활용품</option><option>식품</option></select></div>
+<div class="full"><label>핵심 특징 / 확인된 정보 *</label><textarea id="features" placeholder="용량, 크기, 기능, 구성, 배송 등 확인된 사실만 입력"></textarea></div>
+<div><label>주요 구매 대상</label><input id="audience" placeholder="예: 1인 가구"></div>
+<div><label>핵심 검색어</label><input id="keyword" placeholder="예: 무선청소기 추천"></div>
+<div class="full"><label>문체</label><select id="tone"><option>친근하고 신뢰감 있게</option><option>깔끔하고 전문적으로</option><option>생활 밀착형으로</option></select></div>
+</div>
+<div id="images" class="image-strip"></div>
+<button class="btn primary" id="generate" style="width:100%;margin-top:15px">1,600~1,800자 구매전환형 글 생성</button>
+<div id="status" class="status"></div>
+</section>
+<section class="card result" id="result"><h2>생성 결과</h2><div class="toolbar"><button class="btn primary" id="copy">네이버 블로그용 복사</button><button class="btn secondary" id="save">기기에 저장</button><button class="btn secondary" id="download">TXT 다운로드</button></div><div class="article" id="article"></div></section>
+<section class="card"><h2>최근 작성글</h2><div id="history"></div></section>
+</main>
+<script>
+const $=x=>document.getElementById(x);let current=null;let productImages=[];
+function stat(m,t="wait"){let e=$("status");e.textContent=m;e.className="status show "+t}
+async function readJson(response){const text=await response.text();try{return text?JSON.parse(text):{}}catch{return{error:"서버 응답을 해석하지 못했습니다.",detail:text.slice(0,300)}}}
+function cleanUrlInput(value=""){
+  let url=String(value)
+    .normalize("NFKC")
+    .replace(/[\u0000-\u001F\u007F-\u009F\u200B-\u200D\u2060\uFEFF]/g,"")
+    .replace(/[“”‘’"'<>]/g,"")
+    .trim()
+    .replace(/\s+/g,"");
+  if(!url)return "";
+  if(!/^https?:\/\//i.test(url))url="https://"+url.replace(/^\/+/,"");
+  try{
+    const parsed=new URL(url);
+    if(!/^https?:$/.test(parsed.protocol))return "";
+    return parsed.href;
+  }catch{
+    return "";
+  }
+}
+const FUNCTION_BASE="/api";
+function apiPath(name){return `${FUNCTION_BASE}/${encodeURIComponent(String(name||""))}`}
+function esc(s=""){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
+function tags(d){return(d.tags||[]).map(x=>x.startsWith("#")?x:"#"+x).join(" ")}
+function plainText(d){return[d.title,(d.summary||[]).join("\n"),d.cta_top,"이런 분께 추천해요",(d.recommended_for||[]).map(x=>"✅ "+x).join("\n"),"제품 핵심 정보",d.overview,"주요 특징과 사용 이점",d.features,"장점",(d.pros||[]).map(x=>"✅ "+x).join("\n"),"아쉬운 점",(d.cons||[]).map(x=>"✅ "+x).join("\n"),d.cta_middle,"구매 전 확인하세요",(d.checklist||[]).map(x=>"✅ "+x).join("\n"),"자주 묻는 질문",(d.faq||[]).map(x=>`Q. ${x.q}\nA. ${x.a}`).join("\n\n"),"한눈에 정리",d.conclusion,d.cta_bottom,d.disclosure,tags(d)].filter(Boolean).join("\n\n")}
+function section(title,body){return `<h2 style="font-family:NanumSquare,Arial,sans-serif;font-size:16pt;font-weight:800;margin:28px 0 9px">${esc(title)}</h2><p style="font-family:NanumSquare,Arial,sans-serif;font-size:13pt;line-height:1.78;margin:0 0 12px;white-space:pre-line">${esc(body||"")}</p>`}
+function listSection(title,items){return `<h2 style="font-family:NanumSquare,Arial,sans-serif;font-size:16pt;font-weight:800;margin:28px 0 9px">${esc(title)}</h2><ul style="font-family:NanumSquare,Arial,sans-serif;font-size:13pt;line-height:1.65;margin:0;padding:0;list-style:none">${(items||[]).map(x=>`<li style="margin:0">✅ ${esc(x)}</li>`).join("")}</ul>`}
+function imageAt(i){let src=productImages[i];return src?`<img src="${esc(src)}" alt="상품 이미지" style="display:block;width:100%;max-width:680px;height:auto;margin:20px auto;border-radius:12px">`:""}
+function articleHtml(d){return `<div style="font-family:NanumSquare,Arial,sans-serif;color:#101828;word-break:keep-all"><div style="font-size:20pt;font-weight:900;line-height:1.35;margin-bottom:16px">${esc(d.title)}</div><p style="font-size:13pt;line-height:1.78;font-weight:700;white-space:pre-line">${(d.summary||[]).map(esc).join("<br>")}</p>${imageAt(0)}<div style="background:#f4f3ff;border-left:4px solid #6d5dfc;padding:12px 14px;border-radius:8px;margin:17px 0;font-weight:800;font-size:13pt">${esc(d.cta_top)}</div>${section("이 제품을 살펴보게 된 이유",d.intro)}${listSection("이런 분께 추천해요",d.recommended_for)}${imageAt(1)}${section("제품 핵심 정보",d.overview)}${section("주요 특징과 사용 이점",d.features)}${imageAt(2)}${listSection("장점",d.pros)}${listSection("아쉬운 점",d.cons)}<div style="background:#f4f3ff;border-left:4px solid #6d5dfc;padding:12px 14px;border-radius:8px;margin:17px 0;font-weight:800;font-size:13pt">${esc(d.cta_middle)}</div>${imageAt(3)}${listSection("구매 전 확인하세요",d.checklist)}${section("자주 묻는 질문",(d.faq||[]).map(x=>`Q. ${x.q}\nA. ${x.a}`).join("\n\n"))}${imageAt(4)}${section("한눈에 정리",d.conclusion)}<div style="background:#f4f3ff;border-left:4px solid #6d5dfc;padding:12px 14px;border-radius:8px;margin:17px 0;font-weight:800;font-size:13pt">${esc(d.cta_bottom)}</div><p style="font-size:11pt;line-height:1.7">${esc(d.disclosure)}</p><p style="font-size:13pt;line-height:1.7">${esc(tags(d))}</p></div>`}
+function render(d){current=d;$("article").innerHTML=articleHtml(d);$("result").classList.add("show");$("result").scrollIntoView({behavior:"smooth"})}
+function renderImages(){let e=$("images");e.innerHTML=productImages.map(src=>`<img src="${esc(src)}" alt="추출 이미지">`).join("")}
+$("extract").onclick=async()=>{
+  const raw=$("url").value;
+  const url=cleanUrlInput(raw);
+  if(!url)return stat("올바른 네이버 상품 URL을 입력해 주세요.","err");
+
+  $("url").value=url;
+  $("extract").disabled=true;
+  stat("상품 정보와 이미지를 불러오는 중입니다. 최대 1분 정도 걸릴 수 있습니다.");
+
+  try{
+    const r=await fetch(apiPath("extract"),{
+      method:"POST",
+      cache:"no-store",
+      credentials:"same-origin",
+      headers:{
+        "Content-Type":"application/json; charset=utf-8",
+        "Accept":"application/json"
+      },
+      body:JSON.stringify({url})
+    });
+
+    const d=await readJson(r);
+    if(!r.ok){
+      const message=[
+        d.error,
+        d.detail,
+        d.hint,
+        d.requestId?`요청번호: ${d.requestId}`:""
+      ].filter(Boolean).join(" ");
+      throw new Error(message||`상품 추출 실패 (${r.status})`);
+    }
+
+    if(d.name)$("name").value=d.name;
+    if(d.brand)$("brand").value=d.brand;
+    if(d.price)$("price").value=d.price;
+    if(d.category&&[...$("category").options].some(x=>x.value===d.category)){
+      $("category").value=d.category;
+    }
+
+    productImages=Array.isArray(d.images)?d.images.filter(src=>/^https?:\/\//i.test(String(src||""))):[];
+    renderImages();
+
+    const filled=[
+      d.name?"상품명":"",
+      d.brand?"브랜드":"",
+      d.price?"가격":""
+    ].filter(Boolean).join(" · ");
+
+    stat(
+      `불러오기 완료${filled?` (${filled})`:""}. 이미지 ${productImages.length}장`,
+      "ok"
+    );
+  }catch(e){
+    console.error("EXTRACT_UI_ERROR",e);
+    const message=e&&typeof e.message==="string"&&e.message.trim()
+      ? e.message
+      : "자동 추출에 실패했습니다.";
+    stat(message,"err");
+  }finally{
+    $("extract").disabled=false;
+  }
+}
+$("generate").onclick=async()=>{let p={url:cleanUrlInput($("url").value),name:$("name").value.trim(),brand:$("brand").value.trim(),price:$("price").value.trim(),category:$("category").value,features:$("features").value.trim(),audience:$("audience").value.trim(),keyword:$("keyword").value.trim(),tone:$("tone").value};if(!p.name||!p.features)return stat("상품명과 핵심 특징을 입력해 주세요.","err");$("generate").disabled=true;stat("Gemini가 1,600~1,800자 글을 작성하고 있습니다.");try{let r=await fetch(apiPath("generate"),{method:"POST",headers:{"Content-Type":"application/json; charset=utf-8","Accept":"application/json"},body:JSON.stringify(p)}),d=await readJson(r);if(!r.ok)throw Error(d.error);render(d);stat("완성되었습니다. 게시 전 사실관계를 확인하세요.","ok")}catch(e){stat(e.message||"생성에 실패했습니다.","err")}finally{$("generate").disabled=false}}
+$("copy").onclick=async()=>{
+  if(!current)return;
+  const html=articleHtml(current);
+  const plain=plainText(current);
+
+  try{
+    if(window.ClipboardItem&&navigator.clipboard&&typeof navigator.clipboard.write==="function"){
+      const item=new ClipboardItem({
+        "text/plain":new Blob([plain],{type:"text/plain"}),
+        "text/html":new Blob([html],{type:"text/html"})
+      });
+      await navigator.clipboard.write([item]);
+      stat("서식 포함 글을 복사했습니다.","ok");
+      return;
+    }
+  }catch(e){
+    console.warn("RICH_COPY_FAILED",e);
+  }
+
+  try{
+    if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+      await navigator.clipboard.writeText(plain);
+      stat("텍스트 형식으로 복사했습니다.","ok");
+      return;
+    }
+  }catch(e){
+    console.warn("TEXT_COPY_FAILED",e);
+  }
+
+  const area=document.createElement("textarea");
+  area.value=plain;
+  area.setAttribute("readonly","");
+  area.style.position="fixed";
+  area.style.opacity="0";
+  document.body.appendChild(area);
+  area.focus();
+  area.select();
+  const copied=document.execCommand("copy");
+  area.remove();
+  stat(copied?"텍스트 형식으로 복사했습니다.":"복사하지 못했습니다. 글을 길게 눌러 직접 복사해 주세요.",copied?"ok":"err");
+}
+$("save").onclick=()=>{if(!current)return;let a=JSON.parse(localStorage.getItem("rm_history")||"[]");a.unshift({...current,images:productImages,savedAt:new Date().toISOString()});localStorage.setItem("rm_history",JSON.stringify(a.slice(0,20)));hist();stat("이 기기에 저장했습니다.","ok")}
+$("download").onclick=()=>{if(!current)return;let b=new Blob([plainText(current)],{type:"text/plain;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=(current.title||"review")+".txt";a.click();URL.revokeObjectURL(a.href)}
+function hist(){let a=JSON.parse(localStorage.getItem("rm_history")||"[]"),e=$("history");if(!a.length){e.innerHTML='<div class="empty">저장된 글이 없습니다.</div>';return}e.innerHTML=a.map((x,i)=>`<div class="item"><div style="flex:1"><b>${esc(x.title)}</b><div class="meta">${new Date(x.savedAt).toLocaleString("ko-KR")}</div></div><button class="btn secondary" onclick="load(${i})">열기</button></div>`).join("")}
+window.load=i=>{let a=JSON.parse(localStorage.getItem("rm_history")||"[]");if(a[i]){productImages=Array.isArray(a[i].images)?a[i].images:[];renderImages();render(a[i])}};hist();
+
+window.addEventListener("error",(event)=>{
+  const message=event?.error?.message||event?.message||"알 수 없는 화면 오류";
+  console.error("WINDOW_ERROR",event?.error||event);
+  stat(`화면 오류: ${message}`,"err");
+});
+window.addEventListener("unhandledrejection",(event)=>{
+  const reason=event?.reason;
+  const message=reason?.message||String(reason||"알 수 없는 비동기 오류");
+  console.error("UNHANDLED_REJECTION",reason);
+  stat(`처리 오류: ${message}`,"err");
+});
+
+</script></body></html>
